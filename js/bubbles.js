@@ -4,7 +4,7 @@ window.CotBubbles = (() => {
   const TEMPO = 0.82;
   const STEP = 1 / 120, TAU = Math.PI * 2;
   /* невагомість: легкий дрейф, інерція гасне повільно; однакові кольори притягуються зблизька */
-  const DRIFT = 7, DAMP = 0.5, RANGE = 44, PULL = 110, HELD = 420, STICK = 3, VMAX = 900;
+  const DRIFT = 7, DAMP = 0.5, RANGE = 36, PULL = 22, HELD = 110, STICK = 1.2, VMAX = 900;
   const PAUSE = 300;
   const MAX = 24;
   const GAP = (a, b) => (a.g === b.g ? 4 : 12);
