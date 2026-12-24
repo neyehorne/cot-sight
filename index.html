@@ -2,25 +2,25 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>COT: позиції великих гравців</title>
-<meta name="claude:search" content="COT Sight: позиції великих гравців за звітами CFTC. Карта ринку бульбашками, таблиця, графіки лонгів і шортів по валютах, індексах, товарах і крипті.">
-<script>try{const t=localStorage.getItem('cot-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="css/tokens.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>COT Dashboard</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/page.css">
-<link rel="stylesheet" href="css/bubbles.css">
-<link rel="stylesheet" href="css/cot.css">
-<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="top"><b>COT Sight</b><button type="button" class="kbtn" id="theme"></button></header>
-<section id="v-cot" class="cotr"></section>
-<div id="pop" class="pop hide"></div>
-<script src="js/icons.js"></script>
-<script src="js/shell.js"></script>
-<script src="js/bubbles.js"></script>
-<script src="js/cot.js"></script>
-<script src="js/host.js"></script>
+<main>
+  <header class="top">
+    <div><h1>COT Dashboard</h1><p>Commitments of Traders · CFTC</p></div>
+    <div class="ingest"><span class="cap">Оновлено</span><span id="updated">—</span></div>
+  </header>
+  <section class="card pick">
+    <div><span class="cap">Контракт</span><div id="contracts"></div></div>
+    <div class="type"><span class="cap">Тип звіту</span><span class="badge" id="type">—</span></div>
+  </section>
+  <div id="view" aria-live="polite"></div>
+  <footer>Джерело: відкриті дані CFTC · publicreporting.cftc.gov · лише ф'ючерси</footer>
+</main>
+<script src="js/app.js"></script>
 </body>
 </html>
