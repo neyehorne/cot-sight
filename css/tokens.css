@@ -1,0 +1,31 @@
+/* Кольори, шрифти, відступи. */
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.hide{display:none!important}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2.5px}
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important}
+}
+:root{--ui-ic:17px;--ui-ic-w:1.6px;
+
+--ui-h-s:30px;--ui-h:36px;--ui-row:38px;--ui-px:14px;--ui-px-row:12px;--ui-gap:10px;--ui-pad:6px;
+
+--ui-r:11px;--ui-r-item:12px;--ui-r-menu:calc(var(--ui-r-item) + var(--ui-pad));--ui-r-dlg:22px;
+
+
+--ui-surface:light-dark(rgba(255,255,255,.86),rgba(44,46,45,.86));--ui-solid:light-dark(#fff,#2b2d2c);--ui-mute:light-dark(#5e5d59,#bebeba);--ui-line:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12));--ui-hov:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07));--ui-act:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.11));
+--ui-blur:blur(26px) saturate(1.7);--ui-scrim:rgba(0,0,0,.36);
+--ui-sh:0 16px 44px light-dark(rgba(0,0,0,.18),rgba(0,0,0,.5));--ui-sh-dlg:0 20px 56px light-dark(rgba(0,0,0,.2),rgba(0,0,0,.5));
+
+--ui-acc:var(--win);--ui-fill:light-dark(#287a4c,#5cc285);--ui-on-fill:light-dark(#fff,#0f2417);
+--ui-ring:0 0 0 2px color-mix(in srgb,var(--ui-acc) 60%,transparent)}
+@media(pointer:coarse){
+:root{--ui-h-s:36px;--ui-h:46px;--ui-row:46px}
+}
+@media(prefers-reduced-transparency:reduce){
+:root{--ui-surface:var(--ui-solid);--ui-blur:none}
+}
+

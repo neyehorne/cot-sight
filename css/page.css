@@ -1,0 +1,20 @@
+/* Сторінка й значки пар. */
+:root{--sat:env(safe-area-inset-top,0px);--tile-ink:#fff;--fs-2xs:10px;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:15px;--fs-xl:16px;--fs-h2:22px;--fs-h1:24px;--fs-d1:26px;--fs-d3:30px;--fs-d4:34px;--fs-20:20px;color-scheme:light dark;--z-sticky:20;--z-popover:55;--z-confirm:80;--bg:light-dark(#fbfbfa,#191919);--pan:light-dark(#ffffff,#202020);--ink:light-dark(#2f2f2f,#e6e6e3);--mute:light-dark(#5e5d59,#8f8f8b);--line:light-dark(#e9e9e7,#2c2c2c);--hov:light-dark(#f3f3f1,#262626);--acc:light-dark(#2383e2,#529cca);--win:light-dark(#2e8b57,#5cc285);--loss:light-dark(#d44c47,#ef6a61);}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;min-height:100dvh;text-rendering:optimizeLegibility;font:14px/1.5 ui-sans-serif,-apple-system,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.pico{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;overflow:hidden;margin-right:6px;vertical-align:-3px;font-style:normal;background:light-dark(#e6e6e3,#2e2e2e)}
+.pico img{width:100%;height:100%;object-fit:cover;display:block}
+.pico.two{position:relative;width:22px;border-radius:0;background:none;overflow:visible}
+.pico.two img{position:absolute;top:0;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1.5px var(--pan)}
+.pico.two img:first-child{left:0;z-index:1}
+.pico.two img:last-child{left:7px}
+.pico.v{background:none;overflow:visible;border-radius:0}
+.pico.v svg{display:block;width:100%;height:100%;overflow:visible}
+.pico.two.v{width:23px;height:19.5px}
+.pico.let{background:var(--cf,#888);color:var(--pan);font-size:var(--fs-2xs);font-weight:700}
+.pico.own{color:var(--mute)}
+*{box-sizing:border-box}
+.hide{display:none!important}
+header.top{position:sticky;top:0;z-index:var(--z-sticky,10);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--pan);border-bottom:1px solid var(--line)}
+header.top b{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.01em}
+#v-cot{display:block}
+#v-cot{padding-top:16px}

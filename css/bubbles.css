@@ -1,0 +1,67 @@
+/* Бульбашки. */
+:root{
+--sx-flat:light-dark(#b9b8b4,#6b6b69);--sx-soft:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.035));--sx-on:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.08));
+--sx-drop:#10201a;}
+.sxr{position:relative;max-width:1240px;margin:0 auto;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+.sxr :is(h1,h2,h3,p,dl,dd){margin:0}
+.sxr [hidden]{display:none}
+.sxr .pos{color:var(--win)}
+.sxr .neg{color:var(--loss)}
+.sx-card{background:var(--pan);border:1px solid var(--line);border-radius:15px;padding:20px 22px}
+.sx-card h3{font-size:var(--fs-base);font-weight:600}
+.sx-emp{padding:70px 0;text-align:center;color:var(--mute)}
+.sx-ls button{color:inherit;font:inherit;cursor:pointer}
+.sxr :focus-visible{outline:none;box-shadow:var(--ui-ring)}
+@supports (animation-timeline:scroll()) and (timeline-scope:--sx-page){
+.sxr{timeline-scope:--sx-page}
+}
+.sx-bub{padding:0}
+.sx-bb{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;min-height:54px;padding:12px 12px 0 20px}
+.sx-bb h2{font-size:var(--fs-l);font-weight:600}
+.sx-bb h2 span{color:var(--mute);font-weight:400}
+.sx-stage{position:relative;height:clamp(430px,64vh,640px);overflow:hidden;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sx-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sx-stage .sx-emp{position:absolute;inset:0;display:grid;place-items:center;padding:24px}
+.sx-bb1{position:absolute;top:0;left:0;contain:layout style;border-radius:50%;color:var(--sx-drop);font-family:var(--ff,inherit);font-variant-numeric:proportional-nums;touch-action:none;cursor:grab;will-change:transform}
+.sx-bb1:active{cursor:grabbing}
+.sx-hit{position:absolute;inset:0;width:100%;padding:0;border:0;border-radius:50%;background:none;cursor:inherit}
+.sx-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;text-align:center;white-space:nowrap;pointer-events:none}
+.sx-c b{font-weight:var(--fb,650);letter-spacing:-.02em}
+.sx-n{display:flex;align-items:center;gap:6px;font-weight:var(--fn,500)}
+.sx-n .pico{margin:0;--ring:transparent}
+.sx-c small{opacity:.86;font-size:var(--fs-s)}
+.sx-ln{display:block;overflow:visible}
+.sx-lw{margin:6px 0 2px}
+.sx-rg{position:absolute;inset:0;width:100%;height:100%}
+.sx-c dl{display:flex;gap:16px;margin-top:8px}
+.sx-c dl div{display:flex;flex-direction:column-reverse}
+.sx-c dt{opacity:.86;font-size:var(--fs-xs)}
+.sx-c dd{font-size:var(--fs-base);font-weight:600}
+.sx-go{height:40px;margin-top:10px;padding:0 15px;border:0;border-radius:20px;background:var(--sx-drop);color:var(--tile-ink);font-size:var(--fs-m);font-weight:600;cursor:pointer;pointer-events:auto}
+.sx-stage:is([data-look=gloss],[data-look=soft],.nogl) .sx-bb1{--t:var(--sx-flat);color:var(--ink)}
+.sx-stage .sx-bb1[data-g="1"]{--t:var(--win)}
+.sx-stage .sx-bb1[data-g="-1"]{--t:var(--loss)}
+.sx-stage:is([data-look=gloss],[data-look=soft]) .sx-bb1:not([data-g="0"]) :is(.sx-c>b,.sx-ln){color:var(--t)}
+.sx-stage[data-look=soft] .sx-bb1:not([data-g="0"]) .sx-c>b{color:color-mix(in srgb,var(--t) 82%,var(--ink))}
+.sx-stage:not([data-look=bright]) .sx-go{border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink)}
+.sx-stage.nogl .sx-bb1{border:1px solid color-mix(in srgb,var(--t) 55%,transparent);background:color-mix(in srgb,var(--t) 22%,var(--pan))}
+.sx-ls{padding:6px 10px}
+.sx-ls button{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;gap:12px;align-items:center;width:100%;min-height:46px;padding:0 10px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.sx-ls button:first-child{border-top:0}
+.sx-ls button:disabled{cursor:default}
+.sx-ls button[aria-pressed=true]{border-radius:8px;background:var(--sx-on)}
+.sx-ls span{display:flex;align-items:center;gap:8px;overflow:hidden}
+.sx-ls .pico{margin:0}
+.sx-ls i{color:var(--mute);font-size:var(--fs-s);font-style:normal}
+.sx-ls span i{color:inherit}
+.sx-ls b{font-weight:600;text-align:right}
+@media(hover:hover){
+.sxr :is(.sx-tr,.sx-vr,.sx-hi,.sx-chs button,.sx-wd button:not(:disabled),.sx-ls button:not(:disabled)):not([aria-pressed=true]):hover{background:var(--sx-soft)}
+}
+@media(max-width:600px){
+.sx-card{padding:16px}
+.sx-bub{padding:0}
+.sx-bb{padding:12px 12px 0}
+.sx-stage{height:clamp(400px,58vh,560px)}
+.sx-ls{padding:6px 10px}
+}
