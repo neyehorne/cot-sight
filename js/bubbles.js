@@ -3,6 +3,8 @@
 window.CotBubbles = (() => {
   const TEMPO = 0.82;
   const STEP = 1 / 120, TAU = Math.PI * 2;
+  /* невагомість: легкий дрейф, інерція гасне повільно; однакові кольори притягуються зблизька */
+  const DRIFT = 7, DAMP = 0.5, RANGE = 44, PULL = 110, HELD = 420, STICK = 3, VMAX = 900;
   const PAUSE = 300;
   const MAX = 24;
   const GAP = (a, b) => (a.g === b.g ? 4 : 12);
@@ -75,7 +77,7 @@ void main(){
     const st = el('stage'), cv = el('gl');
 
     let open = null, cur = [];
-    let W = 0, H = 0, B = [], drag = null, raf = 0, last = 0, acc = 0, tol = 0.4, busy = 0, alive = false;
+    let W = 0, H = 0, B = [], drag = null, raf = 0, last = 0, acc = 0, tol = 0.4, alive = false;
     function kick(b, nx, ny, j) {
       const e = Math.min(0.6, j * 0.0022);
       b.va -= (nx * nx - ny * ny) * e;
@@ -92,8 +94,14 @@ void main(){
         b.vx += (dx / STEP - b.vx) * 0.2;
         b.vy += (dy / STEP - b.vy) * 0.2;
       } else {
-        b.vx += spr(b.x, b.vx, b.hx, 24, 0.5) * STEP;
-        b.vy += spr(b.y, b.vy, b.hy, 24, 0.5) * STEP;
+        if (b.e) {
+          b.vx += spr(b.x, b.vx, b.hx, 24, 0.7) * STEP;
+          b.vy += spr(b.y, b.vy, b.hy, 24, 0.7) * STEP;
+        } else {
+          const slow = Math.exp(-DAMP * STEP), speed = Math.hypot(b.vx, b.vy), cap = speed > VMAX ? VMAX / speed : 1;
+          b.vx = (b.vx + Math.cos(clock * 0.23 + b.ph) * DRIFT * STEP) * slow * cap;
+          b.vy = (b.vy + Math.sin(clock * 0.19 + b.ph * 1.7) * DRIFT * STEP) * slow * cap;
+        }
         b.x += b.vx * STEP;
         b.y += b.vy * STEP;
       }
@@ -104,10 +112,20 @@ void main(){
       b.b += b.vb * STEP;
       const q = Math.hypot(b.a, b.b) / 0.1;
       if (q > 1) { b.a /= q; b.b /= q; }
-      const far = Math.hypot(b.x - b.hx, b.y - b.hy) > 10;
-      if (!far || held) b.slip = false;
-      else if (!drag && v < 110 && b.jam >= 1) b.slip = true;
-      b.jam = Math.max(0, Math.min(1, (b.jam || 0) + (!held && !drag && far && (b.slip || v < 110) ? STEP * 2.6 : -STEP * 3)));
+    }
+    function magnet(p, q) {
+      if (p.dead || q.dead || p.e || q.e || p.g !== q.g) return;
+      const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, gap = d - p.r - q.r;
+      if (gap > RANGE) return;
+      const held = drag && (drag.b === p || drag.b === q), pa = p.r * p.r, qa = q.r * q.r, sp = qa / (pa + qa), sq = 1 - sp;
+      if (gap > GAP(p, q)) {
+        const f = (held ? HELD : PULL) * (1 - gap / RANGE) * 2 * STEP, fx = dx / d * f, fy = dy / d * f;
+        p.vx += fx * sp; p.vy += fy * sp; q.vx -= fx * sq; q.vy -= fy * sq;
+      }
+      if (gap < GAP(p, q) + 6) { // злиплись: швидкості вирівнюються, далі пливуть разом
+        const rx = (q.vx - p.vx) * STICK * STEP, ry = (q.vy - p.vy) * STICK * STEP;
+        p.vx += rx * sp; p.vy += ry * sp; q.vx -= rx * sq; q.vy -= ry * sq;
+      }
     }
     function collide(p, q, i, first) {
       if (p.dead || q.dead) return;
@@ -116,7 +134,7 @@ void main(){
       if (o <= tol) return;
       if (d < 0.01) { dx = Math.cos(i * 2.4); dy = Math.sin(i * 2.4); d = 1; }
       const nx = dx / d, ny = dy / d, mass = b => (drag?.b === b ? 0.12 : 1) / (b.r * b.r + 40);
-      const mp = mass(p), mq = mass(q), m = mp + mq || 1, soft = 1 - Math.max(p.jam, q.jam), c = o * 0.4 * soft / m;
+      const mp = mass(p), mq = mass(q), m = mp + mq || 1, c = o * 0.4 / m;
       p.x -= nx * c * mp;
       p.y -= ny * c * mp;
       q.x += nx * c * mq;
@@ -128,7 +146,7 @@ void main(){
       }
       const rv = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
       if (rv >= 0) return;
-      const I = -1.3 * rv * soft / m;
+      const I = -1.3 * rv / m;
       p.vx -= nx * I * mp;
       p.vy -= ny * I * mp;
       q.vx += nx * I * mq;
@@ -142,11 +160,11 @@ void main(){
       b[k] = low ? lo : hi;
       if (low ? b[v] >= 0 : b[v] <= 0) return;
       kick(b, k === 'x' ? 1 : 0, k === 'y' ? 1 : 0, Math.abs(b[v]));
-      b[v] *= -0.4;
+      b[v] *= -0.7;
     }
     function step() {
-      busy = drag ? 0 : busy + STEP;
-      if (busy > 4) tol += STEP * 6;
+      clock += STEP;
+      for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) magnet(B[i], B[j]);
       B.forEach(move);
       for (let it = 0; it < 4; it++) {
         for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) collide(B[i], B[j], i, !it);
@@ -158,16 +176,14 @@ void main(){
       }
       B = B.filter(b => { if (b.dead && b.r < 3) { b.el.remove(); return false; } return true; });
     }
-    const quiet = b => !b.dead && Math.hypot(b.vx, b.vy) < 3 && Math.hypot(b.x - b.hx, b.y - b.hy) < 0.5 && Math.abs(b.r - b.R) < 0.1 && Math.abs(b.vr) < 1
-      && Math.abs(b.a) + Math.abs(b.b) < 0.002 && Math.abs(b.va) + Math.abs(b.vb) < 0.03;
     function rest() {
       B = B.filter(b => { if (b.dead) b.el.remove(); return !b.dead; });
       for (const b of B) Object.assign(b, { px: null, py: null, pr: null, x: b.hx, y: b.hy, r: b.R, vx: 0, vy: 0, vr: 0, a: 0, b: 0, va: 0, vb: 0 });
     }
-    let slow = 0, sharp = matchMedia('(pointer:coarse)').matches ? 1.5 : 2;
+    let clock = 0, seen = true, slow = 0, sharp = matchMedia('(pointer:coarse)').matches ? 1.5 : 2;
     function tick(t) {
       raf = 0;
-      if (!alive && !drag) { rest(); paint(); return; }
+      if ((!alive || !seen) && !drag) { paint(); return; }
       const ms = t - last;
       last = t;
       acc += Math.min(0.05, Math.max(0, ms) / 1000) * TEMPO;
@@ -177,13 +193,14 @@ void main(){
         acc -= STEP;
       }
       if (ms > 21 && ms < 120) { if (++slow > 12 && sharp > 1) { sharp = sharp > 1.25 ? 1.25 : 1; slow = 0; } } else slow = Math.max(0, slow - 0.34);
-      if (!drag && B.every(quiet)) { rest(); paint(); return; }
+      if (calm() && !drag) { rest(); paint(); return; }
       paint(acc / STEP);
       raf = requestAnimationFrame(tick);
     }
     function wake() {
-      if ((calm() || !alive) && !drag) { rest(); paint(); return; }
+      if (calm() && !drag) { rest(); paint(); return; }
       if (raf) return;
+      if ((!alive || !seen) && !drag) { paint(); return; }
       last = performance.now();
       acc = 0;
       raf = requestAnimationFrame(tick);
@@ -233,8 +250,6 @@ void main(){
           return { g, e, r: e ? big : Math.max(minR(i), S * Math.sqrt(i.wt / max)), x: o ? o.x : W / 2 + Math.cos(n * 2.4) * W * 0.3, y: o ? o.y : H * LEVEL(g) + Math.sin(n * 2.4) * 40 };
         });
         const worst = relax(out);
-        tol = worst + 0.4;
-        busy = 0;
         if (worst < 1.2) break;
       }
       return out;
@@ -266,7 +281,7 @@ void main(){
     function born(i, n, h, from, count) {
       const a = n / count * TAU + 0.5, e = document.createElement('div');
       e.className = 'sx-bb1';
-      const b = { key: i.key, el: e, x: h.x, y: h.y + 46, vx: 0, vy: -120, r: h.r * 0.35, vr: 0, a: 0, b: 0, va: 0, vb: 0, jam: 0 };
+      const b = { key: i.key, el: e, x: h.x, y: h.y + 46, vx: 0, vy: -120, r: h.r * 0.35, vr: 0, a: 0, b: 0, va: 0, vb: 0, ph: n * 2.4 };
       if (from) Object.assign(b, { x: from.x + (h.x - from.x) * 0.3, y: from.y + (h.y - from.y) * 0.3, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, r: 14 });
       e.b = b;
       st.append(e);
@@ -277,7 +292,7 @@ void main(){
       const spots = pack(cur), live = new Set(cur.map(i => i.key));
       cur.forEach((i, n) => {
         const h = spots[n], e = open === i.key, b = B.find(x => x.key === i.key && !x.dead) || born(i, n, h, from, cur.length);
-        Object.assign(b, { g: i.g, R: h.r, hx: h.x, hy: h.y });
+        Object.assign(b, { g: i.g, e, R: h.r, hx: h.x, hy: h.y });
         const html = `<button type="button" class="sx-hit" aria-label="${esc(i.name)}, ${i.val}, ${i.sub}" aria-expanded="${e}"></button><div class="sx-c">${inner(i, h.r, e)}</div>`;
         if (b.html !== html) {
           const focus = b.el.contains(document.activeElement);
@@ -427,6 +442,8 @@ void main(){
     });
     st.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { e.stopPropagation(); toggle(open); } });
 
+    /* поза екраном не рахуємо: бережемо батарею */
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen && W) wake(); }).observe(st);
     new ResizeObserver(() => {
       const w = st.clientWidth, h = st.clientHeight, first = !W;
       if (!w || (w === W && h === H)) return;
@@ -467,8 +484,7 @@ void main(){
       vis(v) {
         if (v === alive) return;
         alive = v;
-        if (!v && !drag) rest();
-        paint();
+        if (v) wake();
       },
       
       get bodies() { return B; },
